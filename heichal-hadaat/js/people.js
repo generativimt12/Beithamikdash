@@ -52,8 +52,9 @@ const IDLE = { clasp: [[.25, 2.02, .33], [-.24, 1.98, .36]], side: [[.52, 1.7, .
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V();
 let geos = {}, FIG = {};
 export const setFigures = (f, weak, done) => { FIG = f; geos = {}; small = !!weak; onTex = done; };
+export const setHi = h => { for (const k in h) if (FIG[k]) Object.assign(FIG[k], h[k]); delete baked.gadolhi; };
 export const KIND = { kohenFront: ['kohen', 'clasp'], kohenSide: ['kohen', 'side'], kohenUp: ['kohen', 'up'], levi: ['levi', 'sing'], oleh: ['oleh', 'side'], olehFront: ['ish', 'clasp'], gadol: ['gadol', 'side'] };
-const geo = (kind, lo) => { const F = FIG['r_' + kind], l = !F.hi || lo === true || lo === 'lo' ? 'lo' : lo === 'mid' && F.mid ? 'mid' : 'hi'; return geos[kind + l] ||= decode(F[l]); };
+const geo = (kind, lo) => { const F = FIG['r_' + kind], l = lo === true || lo === 'lo' ? 'lo' : lo === 'mid' && F.mid ? 'mid' : F.hi ? 'hi' : F.mid ? 'mid' : 'lo'; return geos[kind + l] ||= decode(F[l]); };
 
 export class Person {
   constructor(key, { lo, tint, seed = 0, time = { value: 0 } } = {}) { const [kind, idle] = KIND[key]; this.kind = kind; this.idle = idle; this.seed = seed; this.r = hash(seed);

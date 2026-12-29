@@ -88,7 +88,7 @@ export async function load(T, lite) {
   const K = T.kit;
   R = T.R; const M = await mats(lite), list = [], L = K.scene.children;
   for (const g of REG) {
-  const f = await unpack(g.k + '.bin'), [O1, B1, B2] = await Promise.all([['or', 1], ['b1', 0], ['b2', 0]].map(([n, s]) => tex(f(n), { srgb: s }, lite ? 1024 : 0))); g.O = O1; g.B1 = B1; g.U.afB2.value = B2;
+  const f = await unpack(g.k + '.bin'), [O1, B1, B2] = await Promise.all([['or', 1], ['b1', 0], ['b2', 0]].map(([n, s]) => tex(f(n), { srgb: s }, lite ? 1024 : 0))); g.O = O1; g.B1 = B1; g.U.afB2.value = B2; fuse();
   const B = await new Response(new Blob([f('geo')]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), hl = new Uint32Array(B, 0, 1)[0], H = JSON.parse(new TextDecoder().decode(new Uint8Array(B, 4, hl))), o = 4 + hl;
   for (const h of H) { if (h.t === 'erez') continue;
     const m = (K.byId[h.id] || []).find(m => !m.isInstancedMesh && L.indexOf(m.parent) === h.ly && (m.userData.m0 || m.material).name === h.m && !m.userData.af); if (!m) { console.warn('af', h.id, h.m); continue; }
