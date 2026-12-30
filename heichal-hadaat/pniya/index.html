@@ -3,6 +3,7 @@
 <title>היכל הדעת</title>
 <meta name="claude:search" content="דף פנייה של היכל הדעת, תוכנה ללימוד בית המקדש והר הבית במודל תלת ממד. יש בו סרטון, הסבר קצר על המודל, על הלימוד ועל השיעורים למלמדים, וטופס להשארת פרטים. עיצוב בשני ובזהב.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="icon" href="img/icon.png" sizes="96x96"><link rel="apple-touch-icon" href="img/icon-180.png"><meta name="theme-color" content="#4f0d14">
 <meta name="description" content="בית המקדש והר הבית במודל חי, אמה באמה, לפי המשנה והרמב״ם. לבית, לכיתה ולבית המדרש.">
 <meta property="og:title" content="היכל הדעת"><meta property="og:description" content="בית המקדש והר הבית במודל חי, אמה באמה"><meta property="og:image" content="https://generativimt12.github.io/Beithamikdash/pniya/img/poster.jpg">
 <style>
@@ -84,8 +85,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #c99a3f;outline-offset
 </style>
 <section class="ask" id="pniya"><div class="w"><div class="side"><h2>השאירו פרטים, ונחזור אליכם</h2>
 <p>נענה על שאלות ונשלח את כל המידע. הפנייה אינה מחייבת.</p>
-<p>אפשר גם לכתוב ישירות: <a href="mailto:3220950@gmail.com" dir="ltr">3220950@gmail.com</a></p>
-<div class="tel" id="tel" hidden></div></div>
+</div>
 <div><form id="f" novalidate>
 <label for="shem">שם<input id="shem" name="shem" autocomplete="name" maxlength="80"></label>
 <div class="two"><label for="tl">טלפון<input id="tl" name="tl" type="tel" dir="ltr" autocomplete="tel" maxlength="20"></label>
@@ -105,14 +105,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid #c99a3f;outline-offset
 
 <script>{
 // ===== מה ממלאים כאן =====
-const TELEFON = '058-322-0950';   // למשל '050-0000000'. ריק = לא מוצג
-const WHATSAPP = false; // true = כפתור וואטסאפ לאותו מספר
-const KTOVET = 'https://script.google.com/macros/s/AKfycbxB5JrMmofSPv4nwx3vIc07q7kBSvqpTfxz0xEOmd1ImbMszlFpHIab9GEadF6tE7gzqw/exec';    // כתובת הסקריפט של גוגל (ראו "הוראות.txt"). ריק = הפנייה נשלחת דרך המייל של הגולש
-const MAIL = '3220950@gmail.com';
+const KTOVET = 'https://script.google.com/macros/s/AKfycbxB5JrMmofSPv4nwx3vIc07q7kBSvqpTfxz0xEOmd1ImbMszlFpHIab9GEadF6tE7gzqw/exec';    // כתובת הסקריפט של גוגל (ראו "הוראות.txt").
 // =========================
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
-if (TELEFON) { const d = TELEFON.replace(/\D/g, ''), a = el('a', 'b g', 'חיוג ' + TELEFON); a.href = 'tel:' + d; $('tel').append(a);
-  if (WHATSAPP) { const w = el('a', 'b', 'וואטסאפ'); w.href = 'https://wa.me/972' + d.replace(/^0/, ''); $('tel').append(w); } $('tel').hidden = false; }
 const bad = (m, i) => { $('er').textContent = m; for (const x of ['shem', 'tl', 'ml']) $(x).removeAttribute('aria-invalid'); if (i) { $(i).setAttribute('aria-invalid', 'true'); $(i).focus(); } };
 const done = (...n) => { $('ok').replaceChildren(...n); $('f').hidden = true; $('ok').hidden = false; $('ok').focus(); };
 $('f').addEventListener('submit', async e => { e.preventDefault(); if ($('atar').value) return;
@@ -122,17 +117,11 @@ $('f').addEventListener('submit', async e => { e.preventDefault(); if ($('atar')
   if (v('tl') && (tl.length < 9 || tl.length > 13)) return bad('מספר הטלפון אינו שלם.', 'tl');
   if (v('ml') && !/^\S+@\S+\.\S+$/.test(v('ml'))) return bad('כתובת המייל אינה תקינה.', 'ml');
   bad('');
-  if (KTOVET) { const b = $('sh'); b.disabled = true; b.textContent = 'שולח…';
-    try { const r = await fetch(KTOVET, { method: 'POST', body: new URLSearchParams(new FormData($('f'))) }), j = await r.json(); if (!j.ok) throw 0;
-      $('f').reset(); done(el('h2', '', 'הפנייה התקבלה'), el('p', '', 'תודה. נחזור אליכם בהקדם.')); return; }
-    catch { b.disabled = false; b.textContent = 'שליחת הפנייה'; } }
-  const t = `שם: ${v('shem')}\nטלפון: ${v('tl') || '-'}\nמייל: ${v('ml') || '-'}\nעבור: ${v('mi')}` + (v('ho') ? `\n\n${v('ho')}` : ''), s = 'פנייה מהאתר: היכל הדעת';
-  const q = `subject=${encodeURIComponent(s)}&body=${encodeURIComponent(t)}`, m = el('a', 'b g', 'פתיחת המייל'), g = el('a', 'b', 'שליחה דרך Gmail'), c = el('button', 'b', 'העתקה'), r = el('button', 'b', 'חזרה לטופס');
-  m.href = `mailto:${MAIL}?${q}`; g.href = `https://mail.google.com/mail/?view=cm&to=${MAIL}&su=${encodeURIComponent(s)}&body=${encodeURIComponent(t)}`; g.target = '_blank'; g.rel = 'noopener';
-  c.onclick = async () => { try { await navigator.clipboard.writeText(t); c.textContent = 'הועתק'; } catch { c.textContent = 'סמנו והעתיקו'; } };
-  r.onclick = () => { $('ok').hidden = true; $('f').hidden = false; $('shem').focus(); };
-  const a = el('div', 'acts'); a.append(m, g, c, r);
-  done(el('h2', '', 'נשאר רק לשלוח'), el('p', '', `הפנייה מוכנה, אך עדיין לא נשלחה. שולחים אותה במייל אל \u2066${MAIL}\u2069.`), el('pre', '', t), a); });
+  const b = $('sh'); b.disabled = true; b.textContent = 'שולח…';
+  try { const x = await fetch(KTOVET, { method: 'POST', body: new URLSearchParams(new FormData($('f'))) }), j = await x.json(); if (!j.ok) throw 0;
+    $('f').reset(); done(el('h2', '', 'הפנייה התקבלה'), el('p', '', 'תודה. נחזור אליכם בהקדם.')); }
+  catch { bad('השליחה לא הצליחה, והפרטים נשארו בטופס. בדקו את החיבור ולחצו שוב.'); }
+  b.disabled = false; b.textContent = 'שליחת הפנייה'; });
 let past = false, atForm = false; const bar = () => $('bar').classList.toggle('on', past && !atForm);
 const io1 = new IntersectionObserver(x => { past = !x[0].isIntersecting; bar(); }), io2 = new IntersectionObserver(x => { atForm = x[0].isIntersecting; bar(); });
 io1.observe(document.querySelector('.hero')); io2.observe($('pniya'));
