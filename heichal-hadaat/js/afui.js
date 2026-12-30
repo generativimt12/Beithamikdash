@@ -5,17 +5,9 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { NOISE } from './look.js';
 import * as ZH from './zahav.js';
 import { coarse } from './lod.js';
-const AV = '5a7f938d', D = 'data/afui/';
+const AV = '51470d0e', D = 'data/afui/';
 // בגרסה בלי אינטרנט הקבצים ארוזים כטקסט
-const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-// ואם קובץ בינרי נחסם בדרך (סינון או סביבת תצוגה), נטען אותו קובץ כטקסט. why: סיבת התקלה, להצגה בהגדרות
-export const why = { t: '' };
-// קובץ בינרי שעבר בדרך כטקסט מגיע משובש אף שההורדה הצליחה. בודקים אורך, חתימות, ופענוח של תמונה אחת
-const head = b => { const l = new DataView(b.buffer, b.byteOffset).getUint32(0, true); if (l > b.length || b[4] !== 123) throw new Error('header'); return [l, JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + l)))]; };
-async function whole(b) { const [l, h] = head(b), E = Object.values(h), at = o => 4 + l + o; if (Math.max(...E.map(e => at(e[0] + e[1]))) !== b.length) throw new Error('length'); let s = null; for (const [o, n] of E) { const p = at(o); if (b[p] === 82 && b[p + 1] === 73 && b[p + 2] === 70 && b[p + 3] === 70) { const z = new DataView(b.buffer, b.byteOffset + p).getUint32(4, true) + 8; if (Math.abs(z - n) > 1) throw new Error('riff'); if (!s || n < s[1]) s = [p, n]; } } if (s) (await bitmap(new Blob([b.subarray(s[0], s[0] + s[1])], { type: 'image/webp' }), {})).close(); return b; }
-// פענוח תמונה: הדרך הרגילה, ואם נכשלה, דרך תגית תמונה
-async function bitmap(b, o) { try { return await createImageBitmap(b, o); } catch (e) { const u = URL.createObjectURL(b); try { const i = new Image(); i.src = u; await i.decode(); return await createImageBitmap(i, o); } catch { throw e; } finally { URL.revokeObjectURL(u); } } }
-const bytes = async n => { const txt = async () => { const r = await fetch(D + n + '.json?v=' + AV); if (!r.ok) throw new Error(n + ' ' + r.status); return b64(await r.json()); }; if (window.OFFLINE) return b64(await (await fetch(D + n + '.json')).json()); try { const r = await fetch(D + n + '?v=' + AV); if (!r.ok) throw new Error(n + ' ' + r.status); return await whole(new Uint8Array(await r.arrayBuffer())); } catch (e) { console.warn('afui', n, e.message); try { return await whole(await txt()); } catch (x) { why.t = `${n}: ${e.message}; ${x.message}`; throw x; } } };
+const bytes = async n => { if (window.OFFLINE) return Uint8Array.from(atob(await (await fetch(D + n + '.json')).json()), c => c.charCodeAt(0)); const r = await fetch(D + n + '?v=' + AV); if (!r.ok) throw new Error(n + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
 // cell אמות לתא; tri מיזוג שלושה כיוונים; y0 תחילת הנדבכים; r הוספה לחספוס; k עוצמת הבליטות; n קובץ הבליטות
 const SET = {
   sid: { cell: 11, tri: 1, k: .8 }, shayish: { cell: 7, tri: 1, k: 0, n: '' }, chitzoni: { cell: 7, tri: 1, k: .55, n: 'even' }, even: { cell: 7, tri: 1, k: .8 },
@@ -38,7 +30,7 @@ export function sunAt(dir, color, k) { const w = SUN.map(s => Math.exp(-(1 - Mat
 async function unpack(n) { const b = await bytes(n), l = new DataView(b.buffer, b.byteOffset).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + l))); return k => b.subarray(4 + l + h[k][0], 4 + l + h[k][0] + h[k][1]); }
 let matsF = null;
 async function tex(data, o, max) {
-  const b = new Blob([data], { type: 'image/webp' }); let im = await bitmap(b, { imageOrientation: o.flip ? 'flipY' : 'none', colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const b = new Blob([data], { type: 'image/webp' }); let im = await createImageBitmap(b, { imageOrientation: o.flip ? 'flipY' : 'none', colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   if (max && im.width > max) im = await createImageBitmap(im, { resizeWidth: max, resizeHeight: max, resizeQuality: 'high' });
   const t = new THREE.Texture(im); t.flipY = false; if (o.srgb) t.colorSpace = THREE.SRGBColorSpace; if (o.rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = o.an || 1; t.needsUpdate = true; return t;
 }
