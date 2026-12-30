@@ -81,7 +81,10 @@ export const narrator = {
   dur(id) { return this.on && REC[id]?.d ? REC[id].d / this.rate : 0; },
   has(id) { return !!REC[id] || !!this.voice(); },
   stop() { tok++; S?.cancel(); if (el) { el.pause(); el = null; } },
-  pause(v) { if (el) v ? el.pause() : el.play().catch(() => {}); else if (S) v ? S.pause() : S.resume(); },
+  pause(v) { if (el) { el.wait = v; v ? el.pause() : el.src && el.play().catch(() => {}); } else if (S) v ? S.pause() : S.resume(); },
   // מחזיר הבטחה שמסתיימת בסוף הקריאה
-  say(id, text) { this.stop(); const my = tok; if (!this.on) return Promise.resolve(); return new Promise(res => { const end = () => my === tok && res(); if (REC[id]) { el = new Audio('audio/' + (REC[id].f || REC[id])); el.playbackRate = this.rate; if (tapD && X) try { const n = X.createMediaElementSource(el); n.connect(X.destination); n.connect(tapD); } catch {} el.onended = el.onerror = end; el.play().catch(end); return; } const v = this.voice(); if (!v) return res(); const u = new SpeechSynthesisUtterance(text.replace(/ה׳/g, 'השם').replace(/["״׳]/g, '')); u.voice = v; u.lang = v.lang; u.rate = .95 * this.rate; u.onend = u.onerror = end; setTimeout(() => my === tok && S.speak(u), 60); setTimeout(end, 4000 + text.length * 130); }); },
+  say(id, text) { this.stop(); const my = tok; if (!this.on) return Promise.resolve(); return new Promise(res => { const end = () => my === tok && res(); if (REC[id]) { const a = el = new Audio(), u = 'audio/' + (REC[id].f || REC[id]); a.playbackRate = a.defaultPlaybackRate = this.rate; if (tapD && X) try { const n = X.createMediaElementSource(el); n.connect(X.destination); n.connect(tapD); } catch {} const free = () => { if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src); end(); }; a.onended = a.onerror = free;
+    // יש סביבות שחוסמות ניגון ישיר של קובץ, ולכן מורידים אותו קודם ומנגנים מן הזיכרון
+    const go = s => { if (my !== tok) { if (s.startsWith('blob:')) URL.revokeObjectURL(s); return; } a.src = s; if (!a.wait) a.play().catch(e => { if (e.name !== 'AbortError') { console.warn('narr', e.name); free(); } }); };
+    if (window.OFFLINE) go(u); else fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => go(URL.createObjectURL(b))).catch(() => go(u)); return; } const v = this.voice(); if (!v) return res(); const u = new SpeechSynthesisUtterance(text.replace(/ה׳/g, 'השם').replace(/["״׳]/g, '')); u.voice = v; u.lang = v.lang; u.rate = .95 * this.rate; u.onend = u.onerror = end; setTimeout(() => my === tok && S.speak(u), 60); setTimeout(end, 4000 + text.length * 130); }); },
 };

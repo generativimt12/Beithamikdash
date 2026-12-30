@@ -5,9 +5,12 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { NOISE } from './look.js';
 import * as ZH from './zahav.js';
 import { coarse } from './lod.js';
-const AV = '51470d0e', D = 'data/afui/';
+const AV = '5a7f938d', D = 'data/afui/';
 // בגרסה בלי אינטרנט הקבצים ארוזים כטקסט
-const bytes = async n => { if (window.OFFLINE) return Uint8Array.from(atob(await (await fetch(D + n + '.json')).json()), c => c.charCodeAt(0)); const r = await fetch(D + n + '?v=' + AV); if (!r.ok) throw new Error(n + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// ואם קובץ בינרי נחסם בדרך (סינון או סביבת תצוגה), נטען אותו קובץ כטקסט. why: סיבת התקלה, להצגה בהגדרות
+export const why = { t: '' };
+const bytes = async n => { const txt = async () => { const r = await fetch(D + n + '.json?v=' + AV); if (!r.ok) throw new Error(n + ' ' + r.status); return b64(await r.json()); }; if (window.OFFLINE) return b64(await (await fetch(D + n + '.json')).json()); try { const r = await fetch(D + n + '?v=' + AV); if (!r.ok) throw new Error(n + ' ' + r.status); const b = new Uint8Array(await r.arrayBuffer()), l = new DataView(b.buffer).getUint32(0, true); if (l > b.length || b[4] !== 123) throw new Error(n + ' format'); return b; } catch (e) { console.warn('afui', e.message); try { return await txt(); } catch (x) { why.t = x.message; throw x; } } };
 // cell אמות לתא; tri מיזוג שלושה כיוונים; y0 תחילת הנדבכים; r הוספה לחספוס; k עוצמת הבליטות; n קובץ הבליטות
 const SET = {
   sid: { cell: 11, tri: 1, k: .8 }, shayish: { cell: 7, tri: 1, k: 0, n: '' }, chitzoni: { cell: 7, tri: 1, k: .55, n: 'even' }, even: { cell: 7, tri: 1, k: .8 },
@@ -76,9 +79,9 @@ let dg = null; export function skin(m) { const on = cur && cur.on, c = on && cac
 // פריטים כבדים: מקרוב התבליט המלא, ומרחוק צורה פשוטה
 export function tick(p, zoom) { if (!cur || !cur.on) return false; let ch = false; for (const z of Z) { if (!z.heavy) continue; const on = (p.distanceTo(z.c) - z.r) * zoom < z.d * (z.on ? 1.08 : 1); if (on === z.on && z.m.geometry === (on ? z.near : z.far)) continue; if (!on && !z.far) { z.far = z.mk ? z.mk() : coarse(z.near, z.d * .003); z.far.boundsTree ||= new MeshBVH(z.far); z.far.computeBoundingSphere(); z.far.computeBoundingBox(); } z.on = on; z.m.geometry = on ? z.near : z.far; ch = true; } return ch; }
 async function mats(lite) {
-  const key = lite ? 'l' : 'h'; if (cache[key]) return cache[key]; matsF ||= unpack('mats.bin'); const f = await matsF, names = Object.keys(SET), C = {}, N = {}, max = lite ? 1024 : 0, files = [...new Set(names.map(n => SET[n].c || n))];
+  const key = lite ? 'l' : 'h'; if (cache[key]) return cache[key]; matsF ||= unpack('mats.bin').catch(e => { matsF = null; throw e; }); const f = await matsF, names = Object.keys(SET), C = {}, N = {}, max = lite ? 1024 : 0, files = [...new Set(names.map(n => SET[n].c || n))];
   await Promise.all(files.map(async n => { C[n] = await tex(f(n + '_c'), { srgb: 1, rep: 1, flip: 1, an: lite ? 1 : 8 }, max); if (!lite && !['shayish', 'chitzoni'].includes(n)) N[n] = await tex(f(n + '_n'), { rep: 1, flip: 1, an: 4 }); }));
-  zf ||= unpack('zahav.bin'); const z = await zf, zt = { m: await tex(z('m'), { rep: 1, an: 4 }, max), w: await tex(z('w'), { srgb: 1, rep: 1, an: lite ? 2 : 8 }, max), wn: lite ? null : await tex(z('wn'), { rep: 1, an: 4 }), p: await tex(z('p'), { srgb: 1, rep: 1, flip: 1, an: lite ? 2 : 8 }), pn: lite ? null : await tex(z('pn'), { rep: 1, flip: 1, an: 4 }), f: lite ? null : await tex(z('f'), { rep: 1, an: 8 }), s: await tex(z('s'), { srgb: 1, rep: 1, an: lite ? 4 : 16 }, max) }; for (const k of ['p', 'pn']) if (zt[k]) { zt[k].wrapS = THREE.MirroredRepeatWrapping; zt[k].wrapT = THREE.ClampToEdgeWrapping; }
+  zf ||= unpack('zahav.bin').catch(e => { zf = null; throw e; }); const z = await zf, zt = { m: await tex(z('m'), { rep: 1, an: 4 }, max), w: await tex(z('w'), { srgb: 1, rep: 1, an: lite ? 2 : 8 }, max), wn: lite ? null : await tex(z('wn'), { rep: 1, an: 4 }), p: await tex(z('p'), { srgb: 1, rep: 1, flip: 1, an: lite ? 2 : 8 }), pn: lite ? null : await tex(z('pn'), { rep: 1, flip: 1, an: 4 }), f: lite ? null : await tex(z('f'), { rep: 1, an: 8 }), s: await tex(z('s'), { srgb: 1, rep: 1, an: lite ? 4 : 16 }, max) }; for (const k of ['p', 'pn']) if (zt[k]) { zt[k].wrapS = THREE.MirroredRepeatWrapping; zt[k].wrapT = THREE.ClampToEdgeWrapping; }
   const M = {}; for (const n of ['zahav', 'nechoshet', 'erez', 'etz', 'bad', 'luach']) M['z' + n] = ZH.material(n, zt, lite, EV); for (const g of REG) for (const n of names) M[g.k + n] = material(n, { c: C[SET[n].c || n], n: N[SET[n].n ?? SET[n].c ?? n] || null }, lite, g); return cache[key] = M;
 }
 function wear(K, m, M) { const t = M[m.userData.af]; if (t) { delete m.userData.m0; m.material = m.userData.house ? K.houseOf(t) : t; } }
