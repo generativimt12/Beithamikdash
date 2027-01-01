@@ -5,7 +5,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { NOISE } from './look.js';
 import * as ZH from './zahav.js';
 import { coarse } from './lod.js';
-const AV = '51470d0e', D = 'data/afui/';
+const AV = '6524efcb', D = 'data/afui/';
 // בגרסה בלי אינטרנט הקבצים ארוזים כטקסט
 const bytes = async n => { if (window.OFFLINE) return Uint8Array.from(atob(await (await fetch(D + n + '.json')).json()), c => c.charCodeAt(0)); const r = await fetch(D + n + '?v=' + AV); if (!r.ok) throw new Error(n + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
 // cell אמות לתא; tri מיזוג שלושה כיוונים; y0 תחילת הנדבכים; r הוספה לחספוס; k עוצמת הבליטות; n קובץ הבליטות
